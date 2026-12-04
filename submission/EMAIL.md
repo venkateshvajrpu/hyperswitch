@@ -36,8 +36,9 @@ but isn't yet emitted inside a live payment (recompiling the full router wasn't 
 time cap). Getting stock Hyperswitch to boot also needed four small onboarding fixes (all in one override file),
 which I've documented.
 
-One note on harness: I drove this entirely in Claude Code (transcript included); the `.claude/` directory and
-`WORKLOG.md` show the planning and course-corrections.
+One note on harness: I drove this entirely in Claude Code. The full session transcript is in the repo at
+`submission/claude-code-transcript.txt`, and the `.claude/` directory and `WORKLOG.md` show the planning and
+course-corrections.
 
 Thanks for a genuinely fun brief.
 
@@ -46,5 +47,5 @@ Thanks for a genuinely fun brief.
 ---
 
 ## Attach / include
-- Claude Code transcript: export with `/export` (or attach the session JSONL).
+- Claude Code transcript: already committed at `submission/claude-code-transcript.txt` (no separate attachment needed).
 - Make sure the repo is **public** before sending.
