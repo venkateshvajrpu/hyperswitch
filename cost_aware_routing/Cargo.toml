@@ -1,0 +1,13 @@
+[package]
+name = "cost_aware_routing"
+version = "0.1.0"
+edition = "2021"
+description = "Cost-aware payment routing: pick the cheapest connector that clears a success-rate floor, with graceful degradation and a serializable decision trace."
+
+# Standalone workspace so this crate stays independent of Hyperswitch's heavy Cargo workspace
+# when it lives inside the fork — `cargo test` here builds only serde, in seconds.
+[workspace]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
