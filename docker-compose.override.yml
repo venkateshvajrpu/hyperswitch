@@ -1,0 +1,31 @@
+# Local onboarding fix (auto-merged by `docker compose`).
+#
+# Upstream `scripts/seed_superposition.sh` has a `#!/bin/bash` shebang and uses C-style
+# `for (( ... ))` loops (a cosmetic progress bar), but the base compose invokes it with
+# busybox `sh`, which fails: "syntax error: bad for loop variable" (exit 2). That init step
+# is a `service_completed_successfully` dependency of hyperswitch-server, so the whole stack
+# stalls. Fix: install bash and run the script with bash.
+services:
+  superposition-init:
+    command: sh -c "apk add --no-cache curl jq yq bash && bash /seed_superposition.sh"
+
+  # `just migrate` applies DB migrations (good) AND then regenerates crates/diesel_models/src/schema.rs
+  # and applies drop_id.patch (diesel.toml `patch_file`). That codegen step fails ("error applying hunk
+  # #5") and is only needed to COMPILE the router — we run the prebuilt image, so we don't need it.
+  # Override: download diesel, run migrations with an EMPTY config (no [print_schema] => no patch).
+  # Complex boot logic lives in local_migrate.sh (mounted via ./:/app) to avoid YAML-escaping hell.
+  # It installs diesel (with retries for flaky GitHub TLS), runs migrations without the schema-patch
+  # codegen, and seeds the payment_callback config row.
+  migration_runner:
+    command: >
+      bash -c "apt-get update && apt-get install -y curl xz-utils postgresql-client && bash /app/local_migrate.sh"
+
+# migration_runner downloads `diesel` + `just` from GitHub at boot. On this host the default
+# Docker bridge MTU (1500) drops large TLS packets to GitHub ("curl (35): unexpected eof"), so
+# those downloads fail even though the host reaches GitHub fine. Lowering the container network
+# MTU to 1280 lets the full release tarballs download. (Common on VPN / some WiFi with Docker
+# Desktop on macOS; 1400 was not low enough for the full transfer, 1280 is.)
+networks:
+  router_net:
+    driver_opts:
+      com.docker.network.driver.mtu: "1280"
